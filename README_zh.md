@@ -1,231 +1,221 @@
 <div align="center">
-  <img src="docs/imgs/logo_en.png" alt="Physical Agent Operating System" width="700">
-  <h1>Physical Agent Operating System</h1>
-  <p><b>一种基于协议解耦与多智能体协同的自进化具身框架</b></p>
+  <h1>PhysicalAgent</h1>
+  <p><b>面向通用机器人开发的 Physical Agent 仓库，支持从仿真到真实硬件的具身智能工作流。</b></p>
   <p>
     <a href="./README.md">English</a> | <a href="./README_zh.md">中文</a>
   </p>
   <p>
-    <img src="https://img.shields.io/badge/version-0.05-blue" alt="Version">
-    <img src="https://img.shields.io/badge/python-≥3.10-blue" alt="Python">
+    <img src="https://img.shields.io/badge/version-0.1.4.post4-blue" alt="Version">
+    <img src="https://img.shields.io/badge/python-%3E%3D3.11-blue" alt="Python">
     <img src="https://img.shields.io/badge/license-MIT-green" alt="License">
-        <a href="https://sysu-hcp-eai.github.io/PhyAgentOS-website/">
-        <img src="https://img.shields.io/badge/🔗_Website-online-orange" alt="Website">
-    </a>
   </p>
 </div>
 
-## 👾长程任务演示
+## 项目简介
 
-[![Watch the video](https://img.youtube.com/vi/LtUWamZRyhM/maxresdefault.jpg)](https://youtu.be/LtUWamZRyhM?si=UjKNdqFnO1knfWbX)
+**PhysicalAgent** 是一个面向通用机器人开发的仓库，用于构建能够感知、规划、执行并持续改进的 physical agent / 具身智能系统。
 
+本项目关注机器人开发中的实际闭环：
 
-## 📖 简介
+- 用透明的本地文件描述机器人状态、环境状态、任务约束和动作请求；
+- 通过清晰协议连接智能体推理层和物理执行层；
+- 先在仿真中验证任务流程，再迁移到真实机器人；
+- 通过 HAL driver、机器人 profile 和插件机制接入新的本体；
+- 支持长程、多步骤任务，而不只是单条 demo 指令。
 
-**Physical Agent Operating System (PhyAgentOS)** 是一种基于 Agentic 工作流的自进化具身智能框架。它摒弃了传统**大模型直接控制硬件**的黑盒模式，首创了**认知-物理解耦**的架构范式，通过构建语言-动作接口（Language-Action Interface），将动作表示与本体形态彻底解耦，实现了从强推理云端模型到边缘物理执行层的标准化映射。
+PhysicalAgent 的目标是为机器人开发者提供一个统一工作区，用于组织仿真、硬件抽象、语义导航、感知、动作执行和多机器人协同。
 
-PhyAgentOS 采用**万物皆 Markdown** (State-as-a-File)的协议矩阵，原生支持跨硬件平台的零代码迁移、基于沙盒的代码工具自生成，以及基于多智能体验证（Multi-Agent Critic）的安全纠偏机制。
+## 与 PhyAgentOS 的关系
 
-## ✨ 核心特性
+本仓库是 **PhysicalAgent**，不是上游 PhyAgentOS 项目。当前代码中部分内部模块名、CLI 命令、工作区路径和架构图仍可能保留 `PhyAgentOS`、`PAOS` 或 `paos` 命名，这是为了兼容已有组件，并会随着项目演进逐步整理。
 
-*   📝 **万物皆 Markdown (State-as-a-File)**: 软硬件通过读写本地 Markdown 文件（如 `ENVIRONMENT.md`、`ACTION.md`）进行通信，彻底解耦，极度透明。
-*   🧠 **双轨多体系统**:
-    *   **Track A (大脑)**: 包含 Planner (规划) 与 Critic (校验) 机制。大模型不直接下发指令，必须经过 Critic 对照当前机器人运行时 `EMBODIED.md`（由 profile 复制而来）的能力约束校验后才落盘。
-    *   **Track B (物理执行)**: 独立的硬件看门狗 (`hal_watchdog.py`) 监听指令并执行。支持单实例模式和多机器人协同的 **Fleet 模式**。
-*   🔌 **动态插件机制**: 支持通过 `hal/drivers/` 动态加载外部硬件驱动，无需修改核心代码即可扩展新硬件支持。
-*   🛡️ **安全纠偏机制**: 严格的动作校验与 `LESSONS.md` 经验避坑库，防止 Agent 工作流失控。
-*   🎮 **仿真环境闭环**: 内置轻量级仿真支持，无需真实硬件即可验证从自然语言指令到物理状态改变的全链路。
-*   🗺️ **语义导航与感知**: 内置 `SemanticNavigationTool` 和 `PerceptionService`，支持将高层语义目标解析为物理坐标，并融合几何与语义信息构建场景图。
+> This project is built with architectural inspiration and selected MIT-licensed components from PhyAgentOS.  
+> PhyAgentOS: https://github.com/PhyAgentOS/PhyAgentOS
 
-## 🦾 样例演示
+PhyAgentOS 是一个开源的具身智能 / 机器人开发框架。PhysicalAgent 借鉴了其中的架构思想，并复用了部分 MIT License 许可组件，同时将本仓库定位为面向通用机器人开发的 Physical Agent 技术栈。
+
+## 核心思想
+
+- **State-as-a-File 协议**：通过 `ENVIRONMENT.md`、`ACTION.md`、`EMBODIED.md`、`LESSONS.md` 等 Markdown 文件表达环境、动作、能力和经验。
+- **认知层与物理层解耦**：智能体负责规划、校验并写入结构化动作；HAL watchdog 独立监听动作文件，并通过选定 driver 执行动作。
+- **HAL 优先的机器人接入**：具体机器人能力封装在 `hal/drivers/` 中，机器人能力约束由 `hal/profiles/` 下的 profile 描述。
+- **从仿真到真机的开发路径**：内置轻量仿真闭环，可先验证任务规划、动作 schema 和状态更新，再迁移到真实硬件。
+- **插件化扩展**：新的机器人能力可以以插件或 driver 的方式接入，不需要重写核心 agent loop。
+- **面向多机器人协同**：工作区模型同时支持单机器人开发和共享工作区下的 fleet / 多机器人协同。
+
+## 架构
+
+PhysicalAgent 由两个协作层组成：
+
+| 层级 | 作用 | 主要目录 |
+| :--- | :--- | :--- |
+| Agent 层 | 规划、校验并写入结构化动作 | `PhyAgentOS/`、templates、skills、workspace files |
+| Physical 层 | 监听动作、连接硬件、回写世界状态 | `hal/`、drivers、profiles、simulation |
+
+运行时，智能体和硬件层通过本地工作区文件通信。开发者可以直接检查智能体当前理解的环境、即将执行的动作、机器人能力约束以及执行后的环境状态。
 
 <div align="center">
-  <img src="docs/imgs/setup.gif" alt="rekep" width="900">
+  <img src="docs/imgs/PhyAgentOS_zh.png" alt="PhysicalAgent architecture" width="900">
+</div>
+
+## 演示场景
+
+仓库中包含多个 physical agent 工作流相关的演示素材和示例：
+
+<div align="center">
+  <img src="docs/imgs/setup.gif" alt="Robot arm setup" width="900">
   <br>
-  PhyAgentOS一键部署机械臂，无需写代码 （松灵 PIPER）
+  AgileX PIPER 机械臂部署流程。
 </div>
 
 <div align="center">
-  <img src="docs/imgs/XLeRobot.gif" alt="rekep" width="900">
+  <img src="docs/imgs/XLeRobot.gif" alt="XLeRobot dual-arm workflow" width="900">
   <br>
-  PhyAgentOS快速接入XLeRobot，自动检查机器人状态，确认安全后，执行基本的底盘移动和双臂运动。
+  XLeRobot 接入、状态检查、底盘移动与双臂控制流程。
 </div>
 
 <div align="center">
-  <img src="docs/imgs/SAM3.gif" alt="rekep" width="900">
+  <img src="docs/imgs/SAM3.gif" alt="SAM3 grasping workflow" width="900">
   <br>
-  PhyAgentOS通过SAM3实现自然语言驱动的抓取任务 （松灵 PIPER）
+  基于 SAM3 的自然语言驱动抓取流程。
 </div>
 
 <div align="center">
-  <img src="docs/imgs/ReKep.gif" alt="rekep" width="900">
+  <img src="docs/imgs/ReKep.gif" alt="ReKep grasping workflow" width="900">
   <br>
-  PhyAgentOS通过ReKep实现自然语言驱动的抓取任务 (越疆 DBot)
+  基于 ReKep 的自然语言驱动抓取流程。
 </div>
 
 <div align="center">
-  <img src="docs/imgs/Franka_QA_Pick&Up.gif" alt="rekep" width="900">
+  <img src="docs/imgs/Franka_QA_Pick&Up.gif" alt="Franka pick and place workflow" width="900">
   <br>
-  PhyAgentOS通过ReKep（Franka Research 3 ）实现了实时对话和自然语言驱动的拾取任务。
+  Franka Research 3 上的实时对话、视觉理解与 pick-and-place 流程。
 </div>
 
-## 🏗️ 架构设计
+## 快速开始
 
-PhyAgentOS 的核心是一个本地工作区（Workspace），软硬件作为独立的守护进程对文件进行读写：
-
-<div align="center">
-  <img src="docs/imgs/PhyAgentOS_zh.png" alt="Physical Agent Operating System" width="900">
-</div>
-
-## 🚀 Quick Start
-
-### 1. 安装依赖
+### 1. 安装
 
 ```bash
-git clone https://github.com/your-repo/Physical Agent Operating System.git
-cd Physical Agent Operating System
+cd PhysicalAgent
+python -m venv .venv
+source .venv/bin/activate
 pip install -e .
-# 安装仿真环境依赖 (如 watchdog)
 pip install watchdog
-
-# 可选：安装外部 ReKep 真机插件
-python scripts/deploy_rekep_real_plugin.py \
-  --repo-url https://github.com/baiyu858/PhyAgentOS-rekep-real-plugin.git
 ```
+
+当前 Python package 和 CLI 仍沿用上游兼容命名空间 `PhyAgentOS` / `paos`。
 
 ### 2. 初始化工作区
 
 ```bash
 paos onboard
 ```
-这会在当前工作区生成核心 Markdown 协议文件。
-单实例模式默认使用 `~/.PhyAgentOS/workspace/`；fleet 模式会使用 `~/.PhyAgentOS/workspaces/` 下的 shared 工作区和多个机器人工作区。
 
-### 3. 启动系统
+该命令会生成智能体层和 HAL 层需要使用的配置与工作区文件。单机器人模式下，默认工作区当前为 `~/.PhyAgentOS/workspace/`。
 
-需要开启两个终端：
+初始化后，请在生成的配置文件中补充模型/API 配置，再启动 agent。
 
-**终端 1: 启动硬件看门狗与仿真环境 (Track B)**
-```bash
-python hal/hal_watchdog.py
-```
+### 3. 启动物理执行层
 
-如果需要给某个 driver 传递运行时参数，而又不希望为特定机器人定制 watchdog CLI，可使用：
-```bash
-python hal/hal_watchdog.py --driver <driver_name> --driver-config path/to/driver.json
-```
-其中配置文件必须是一个 JSON object，内容会原样作为关键字参数透传给所选 driver。
-
-如果要使用真机 ReKep 而不是仿真，请先安装插件，再执行：
+打开一个终端，启动 HAL watchdog：
 
 ```bash
-python hal/hal_watchdog.py --driver rekep_real
+python hal/hal_watchdog.py --driver simulation
 ```
 
-**终端 2: 启动大脑 Agent (Track A)**
+使用其他 driver：
+
+```bash
+python hal/hal_watchdog.py --driver <driver_name>
+```
+
+向 driver 传递运行时配置：
+
+```bash
+python hal/hal_watchdog.py \
+  --driver <driver_name> \
+  --driver-config path/to/driver.json
+```
+
+其中 driver config 必须是 JSON object，其字段会作为关键字参数透传给选定 driver。
+
+### 4. 启动 Agent 层
+
+打开第二个终端：
+
 ```bash
 paos agent
 ```
 
-### 4. 交互示例
+示例指令：
 
-在 `paos agent` 的 CLI 中输入：
-> "看看桌子上有什么，然后把那个苹果抓起来给我。"
+> 看看桌子上有什么，然后把那个苹果抓起来。
 
-你将在终端 1 的仿真日志中看到动作的执行，并在终端 2 收到 Agent 的完成确认。
+Agent 会把动作请求写入工作区；HAL watchdog 读取后通过选定 driver 执行动作，并将更新后的环境状态写回工作区。
 
-如果你想用内置 skill 自动把新机器人接入 `PhyAgentOS-rekep-real-plugin`：
-
-1. 先把机器人 SDK 放到 `../PhyAgentOS-rekep-real-plugin/runtime/third_party/<robot_slug>/`，或 `~/.PhyAgentOS/plugins/repos/rekep_real/runtime/third_party/<robot_slug>/`。
-2. 然后直接对智能体说：`帮我接入新机器人 <机器人名>`。
-3. skill 会自动读取 SDK，起草 adapter / factory 改动，并给出部署和启动说明。完整参考见 [docs/user_development_guide/PLUGIN_DEVELOPMENT_GUIDE_zh.md](docs/user_development_guide/PLUGIN_DEVELOPMENT_GUIDE_zh.md)。
-
-### 5. 更多信息
-
-[文档中心](docs/README_zh.md)：完整的文档地图，按角色提供阅读路径。
-
-[用户手册](docs/user_manual/README_zh.md)：安装、基础使用、Fleet 模式与各本体接入指南。
-
-[开发手册](docs/user_development_guide/README_zh.md)：通信架构、插件开发、HAL 驱动、感知导航与 ROS2 集成。
-
-[仿真指南](docs/README_paos_env_zh.md)：内置仿真与 Isaac Sim 5.1 环境搭建。
-
-
-## 📁 Project Structure
+## 仓库结构
 
 ```text
-Physical Agent Operating System/
-├── PhyAgentOS/                # Track A: 软件大脑核心 (基于 PhyAgentOS 扩展)
-│   ├── agent/              # Agent 逻辑 (Planner, Critic)
-│   ├── templates/          # Workspace Markdown 模板（只定义协议结构）
+PhysicalAgent/
+├── PhyAgentOS/              # 当前 agent runtime package 和 CLI 命名空间
+│   ├── agent/               # Agent 逻辑与工作流
+│   ├── skills/              # 内置 agent skills
+│   ├── templates/           # Workspace Markdown 模板
 │   └── ...
-├── hal/                    # Track B: 硬件小脑与仿真 (新增)
-│   ├── hal_watchdog.py     # 硬件看门狗守护进程
-│   └── simulation/         # 仿真环境相关代码
-├── scripts/                # 外部 HAL 插件部署脚本
-│   └── deploy_rekep_real_plugin.py
-├── workspace/              # 单实例运行时工作区（兼容默认模式）
-│   ├── EMBODIED.md         # 从 hal/profiles/ 复制来的运行时机器人 profile
-│   ├── ENVIRONMENT.md      # 当前环境 Scene-Graph
-│   ├── ACTION.md           # 待执行的动作指令
-│   ├── LESSONS.md          # 失败经验记录
-│   └── SKILL.md            # 成功工作流 SOP
-├── workspaces/             # fleet 模式拓扑
-│   ├── shared/             # Agent 工作区与全局 ENVIRONMENT.md
-│   ├── go2_edu_001/        # 机器人本地 ACTION.md / EMBODIED.md
-│   └── ...
-├── docs/                   # 项目文档
-│   ├── PLAN.md             # 详细实施方案
-│   └── PROJ.md             # 项目白皮书与架构设计
-├── README.md               # 英文说明
-└── README_zh.md            # 中文说明
+├── hal/                     # 硬件抽象层与仿真层
+│   ├── drivers/             # 机器人和仿真 driver
+│   ├── profiles/            # 机器人能力 profile
+│   ├── simulation/          # 本地仿真工具
+│   └── hal_watchdog.py      # 动作监听与物理执行守护进程
+├── bridge/                  # 桥接与集成工具
+├── docs/                    # 用户手册、开发指南与技术报告
+├── examples/                # 示例工作流与使用片段
+├── scripts/                 # 部署和插件辅助脚本
+├── tests/                   # 测试代码
+├── README.md                # 英文说明
+└── README_zh.md             # 中文说明
 ```
 
-## 🗺️ 演进路线图
+## 文档
 
-- **Phase 1**: 桌面闭环与 Markdown 协议确立。
-    - [x] v0.0.1: 完成框架设计与初始化
-    - [x] v0.0.2: 完成插件形式的embodied skill部署与调用的设计
-    - [x] v0.0.3: 完成视觉解耦+抓取的通路（SAM3和ReKep）
-    - [x] v0.0.4: 完成基于原子动作的VLN通路（SAM3）
-    - [x] v0.0.5: 多智能体协议的初步设计
-    - [ ] v0.0.6: 长程任务的拆解、编排与执行
-    - [ ] v0.0.7: 对小智等IoT设备的接入
-- **Phase 2**: 多本体协同与多模态记忆。
-- **Phase 3**: 约束求解与高阶异构协同。
+- [文档中心](docs/README_zh.md)：文档地图和按角色组织的阅读路径。
+- [用户手册](docs/user_manual/README_zh.md)：安装、基础使用、fleet 模式和机器人本体接入。
+- [开发手册](docs/user_development_guide/README_zh.md)：通信协议、HAL driver、插件、感知导航和 ROS2 集成。
+- [仿真指南](docs/README_paos_env_zh.md)：内置仿真和 Isaac Sim 环境配置。
 
-## 🛠️ 支持设备
+部分文档页面仍保留上游命名，后续会逐步迁移到 PhysicalAgent 术语。
 
-PhyAgentOS 通过 HAL (Hardware Abstraction Layer) 协议支持多种具身本体。
+## 支持的开发目标
 
-| 本体类型 | 具体型号 | 适配状态 | 备注 |
-| :--- | :--- | :--- | :--- |
-| **桌面级机械臂** | 松灵 PIPER | 🟢 可支持 | 已验证 ReKep & SAM3 全链路 |
-| **复合协作机器人** | 松灵 PIPER + Unitree Go2 | 🟡 部分支持 | locomotion适配中 |
-| **桌面级机械臂** | 越疆 DoBot Nova 2 | 🟢 可支持 | 已验证 ReKep 部署 |
-| **四足机器人** | Unitree Go2 | 🟡 部分支持 | 目前仅适配移动与语义导航 |
-| **双臂操纵** | XLeRobot | 🟢 可支持 | 目前已实现一键部署与双臂抓取 |
-| **IoT 设备** | 小智 (ESP32) | 🟡 部分支持 | 目前仅实现语音对话交互 |
-| **工业级机器人** | Franka Research 3 | 🟢 可支持 | 已实现视觉问答与抓取 |
-| **教育机器人** | 幻尔系列 | 🔴 未适配 | 待开发驱动插件 |
-| **通用环境** | 内置仿真器 | 🟢 可支持 | 基于本地磁盘映射的轻量仿真 |
+PhysicalAgent 围绕 driver/profile 模型设计。具体可用性取决于本地硬件、SDK 和 driver 配置。
 
-> **说明**: PhyAgentOS 采用插件化设计，任何支持 Python 控制接口的硬件均可通过 `hal/drivers/` 快速接入。社区插件开发参考模板见 `docs/user_development_guide/PLUGIN_DEVELOPMENT_GUIDE_zh.md`，对应英文版见 `docs/user_development_guide/PLUGIN_DEVELOPMENT_GUIDE.md`。
+| 目标 | 状态 | 说明 |
+| :--- | :--- | :--- |
+| 内置仿真器 | 支持 | 基于文件协议的轻量仿真闭环 |
+| AgileX PIPER | 支持 / 含示例 | 机械臂任务，含 SAM3 和 ReKep 工作流示例 |
+| XLeRobot | 支持 / 含示例 | 双臂与底盘控制工作流 |
+| Unitree Go2 | 部分支持 | 面向移动和语义导航的工作流 |
+| Unitree G1 | 部分支持 | 已包含导航和仿真 profile |
+| Franka Research 3 | 支持 / 含示例 | 对话、视觉理解和 pick-and-place 工作流 |
+| Dobot Nova 2 | 支持 / 含示例 | 面向 ReKep 的操作任务工作流 |
+| IoT 设备 | 实验中 | 语音和设备控制集成仍在演进 |
 
-## 🤝 参与贡献
+接入新机器人通常需要新增 HAL driver、机器人 profile 和必要的运行时配置。
 
-欢迎提交 PR 或 Issue！请参考 `docs/user_development_guide/README.md` 了解详细的架构设计与开发指南。
+## 参与贡献
 
----
+欢迎提交 Issue 和 Pull Request。架构与扩展开发可以从以下文档开始：
 
-**特别鸣谢**：本项目基于 [nanobot](https://github.com/HKUDS/nanobot) 开发，感谢其提供的超轻量级 Agent 框架。欢迎大家前往 [nanobot](https://github.com/HKUDS/nanobot) 点赞支持！
+- [开发手册](docs/user_development_guide/README_zh.md)
+- [HAL Driver 指南](docs/user_development_guide/HAL_DRIVER_zh.md)
+- [插件开发指南](docs/user_development_guide/PLUGIN_DEVELOPMENT_GUIDE_zh.md)
 
-## Affiliations
+## License 与致谢
 
-<p align="center">
-   <img src="docs/imgs/SYSU.png" alt="SYSU" width="150">
-   <img src="docs/imgs/Pengcheng.png" alt="HCP" width="150">
-   <img src="docs/imgs/HCP.jpg" alt="HCP" width="150">
-</p>
+PhysicalAgent 使用 MIT License 发布。详见 [LICENSE](LICENSE)。
 
-我们欢迎任何个人或团队作为贡献者加入！！！
+This project is built with architectural inspiration and selected MIT-licensed components from PhyAgentOS.  
+PhyAgentOS: https://github.com/PhyAgentOS/PhyAgentOS
+
+同时感谢 [nanobot](https://github.com/HKUDS/nanobot) 提供的轻量级 agent framework 思路，本仓库的部分设计受其启发。
