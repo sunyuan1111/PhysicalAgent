@@ -25,14 +25,6 @@
 
 PhysicalAgent 的目标是为机器人开发者提供一个统一工作区，用于组织仿真、硬件抽象、语义导航、感知、动作执行和多机器人协同。
 
-## 与 PhyAgentOS 的关系
-
-本仓库是 **PhysicalAgent**，不是上游 PhyAgentOS 项目。当前代码中部分内部模块名、CLI 命令、工作区路径和架构图仍可能保留 `PhyAgentOS`、`PAOS` 或 `paos` 命名，这是为了兼容已有组件，并会随着项目演进逐步整理。
-
-> This project is built with architectural inspiration and selected MIT-licensed components from PhyAgentOS.  
-> PhyAgentOS: https://github.com/PhyAgentOS/PhyAgentOS
-
-PhyAgentOS 是一个开源的具身智能 / 机器人开发框架。PhysicalAgent 借鉴了其中的架构思想，并复用了部分 MIT License 许可组件，同时将本仓库定位为面向通用机器人开发的 Physical Agent 技术栈。
 
 ## 核心思想
 
@@ -54,43 +46,6 @@ PhysicalAgent 由两个协作层组成：
 
 运行时，智能体和硬件层通过本地工作区文件通信。开发者可以直接检查智能体当前理解的环境、即将执行的动作、机器人能力约束以及执行后的环境状态。
 
-<div align="center">
-  <img src="docs/imgs/PhyAgentOS_zh.png" alt="PhysicalAgent architecture" width="900">
-</div>
-
-## 演示场景
-
-仓库中包含多个 physical agent 工作流相关的演示素材和示例：
-
-<div align="center">
-  <img src="docs/imgs/setup.gif" alt="Robot arm setup" width="900">
-  <br>
-  AgileX PIPER 机械臂部署流程。
-</div>
-
-<div align="center">
-  <img src="docs/imgs/XLeRobot.gif" alt="XLeRobot dual-arm workflow" width="900">
-  <br>
-  XLeRobot 接入、状态检查、底盘移动与双臂控制流程。
-</div>
-
-<div align="center">
-  <img src="docs/imgs/SAM3.gif" alt="SAM3 grasping workflow" width="900">
-  <br>
-  基于 SAM3 的自然语言驱动抓取流程。
-</div>
-
-<div align="center">
-  <img src="docs/imgs/ReKep.gif" alt="ReKep grasping workflow" width="900">
-  <br>
-  基于 ReKep 的自然语言驱动抓取流程。
-</div>
-
-<div align="center">
-  <img src="docs/imgs/Franka_QA_Pick&Up.gif" alt="Franka pick and place workflow" width="900">
-  <br>
-  Franka Research 3 上的实时对话、视觉理解与 pick-and-place 流程。
-</div>
 
 ## 快速开始
 

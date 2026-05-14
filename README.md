@@ -25,14 +25,6 @@ The project focuses on a practical developer loop for robotics:
 
 PhysicalAgent is intended to be a foundation for robot developers who want a common workspace for simulation, hardware abstraction, semantic navigation, perception, action execution, and multi-robot coordination.
 
-## Relationship To PhyAgentOS
-
-This repository is **PhysicalAgent**, not the upstream PhyAgentOS project. Some internal module names, CLI commands, workspace paths, and diagrams may still use `PhyAgentOS`, `PAOS`, or `paos` naming while the codebase is being adapted and stabilized.
-
-> This project is built with architectural inspiration and selected MIT-licensed components from PhyAgentOS.  
-> PhyAgentOS: https://github.com/PhyAgentOS/PhyAgentOS
-
-PhyAgentOS is an open-source embodied-agent / robot development framework. PhysicalAgent builds on ideas from that project while positioning this repository as a general robot development stack.
 
 ## Core Ideas
 
@@ -54,43 +46,7 @@ PhysicalAgent is organized around two cooperating layers:
 
 At runtime, the agent and hardware layer communicate through local workspace files. This keeps the system inspectable: developers can see what the agent believes, what it intends to do, what action is pending, and what the robot reports after execution.
 
-<div align="center">
-  <img src="docs/imgs/PhyAgentOS_en.png" alt="PhysicalAgent architecture" width="900">
-</div>
 
-## Demo Scenarios
-
-The repository includes assets and examples for several physical-agent workflows:
-
-<div align="center">
-  <img src="docs/imgs/setup.gif" alt="One-click robot arm setup" width="900">
-  <br>
-  Robot-arm deployment workflow for AgileX PIPER.
-</div>
-
-<div align="center">
-  <img src="docs/imgs/XLeRobot.gif" alt="XLeRobot dual-arm workflow" width="900">
-  <br>
-  XLeRobot connection, status checking, chassis movement, and dual-arm control.
-</div>
-
-<div align="center">
-  <img src="docs/imgs/SAM3.gif" alt="SAM3 grasping workflow" width="900">
-  <br>
-  Natural-language-driven grasping through SAM3.
-</div>
-
-<div align="center">
-  <img src="docs/imgs/ReKep.gif" alt="ReKep grasping workflow" width="900">
-  <br>
-  Natural-language-driven grasping through ReKep.
-</div>
-
-<div align="center">
-  <img src="docs/imgs/Franka_QA_Pick&Up.gif" alt="Franka pick and place workflow" width="900">
-  <br>
-  Real-time dialog and pick-and-place workflow on Franka Research 3.
-</div>
 
 ## Quick Start
 
