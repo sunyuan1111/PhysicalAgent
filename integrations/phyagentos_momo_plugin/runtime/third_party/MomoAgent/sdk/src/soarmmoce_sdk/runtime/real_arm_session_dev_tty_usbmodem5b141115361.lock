@@ -1,0 +1,1 @@
+{"pid": 22224, "port": "/dev/tty.usbmodem5B141115361", "robot_id": "soarmmoce", "timestamp": 1775654705.342867, "cwd": "/Users/moce/Documents/Project/MomoAgent", "cmdline": "/Users/moce/miniforge3/envs/soarmmoce/bin/uvicorn quick_control_api.app:create_app --factory --host 0.0.0.0 --port 8010"}

@@ -27,6 +27,7 @@ DRIVER_REGISTRY: dict[str, str] = {
     "g1_simulation": "hal.drivers.g1_simulation_driver.G1SimulationDriver",
     "xlerobot_sim": "hal.drivers.xlerobot_sim_driver.XLerobotSimDriver",
     "xlerobot_2wheels_remote": "hal.drivers.xlerobot_2wheels_remote_driver.XLerobot2WheelsRemoteDriver",
+    "xiaozhi_mcp": "hal.drivers.xiaozhi_mcp_driver.XiaoZhiMcpDriver",
     "pipergo2_manipulation": "hal.drivers.pipergo2_manipulation_driver.PiperGo2ManipulationDriver",
     # Future drivers — uncomment when implemented:
     # "desktop_pet": "hal.drivers.desktop_pet_driver.DesktopPetDriver",
